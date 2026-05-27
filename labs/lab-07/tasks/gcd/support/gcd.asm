@@ -1,48 +1,46 @@
-%include "printf64.asm"
+%include "../utils/printf64.asm"
 
 section .text
 
 extern printf
 global main
 main:
-    sub rsp, 8  ;; Necessary for stack alignment
+    sub rsp, 8
 
-    ; input values (rax, rdx): the 2 numbers to compute the gcd for
     mov rax, 49
     mov rdx, 28
 
     push rax
     push rdx
 
-gcd:
+compute_gcd:
     neg rax
-    je gcd_end
+    je gcd_done
 
-swap_values:
+do_swap:
     neg rax
     push rax
     push rdx
     pop rax
     pop rdx
 
-subtract_values:
-    sub rax,rdx
-    jg subtract_values
-    jne swap_values
+do_sub:
+    sub rax, rdx
+    jg do_sub
+    jne do_swap
 
-gcd_end:
-    add rax,rdx
-    jne print
+gcd_done:
+    add rax, rdx
+    jne show_result
     inc rax
 
-print:
+show_result:
+    pop rdx
+    pop rbx
 
-    ; TODO 1: solve the 'Segmentation fault!' error
-
-    ; TODO 2: print the result in the form of: "gdc(rax, rdx)=7" with PRINTF64 macro
-    ; output value in rax
+    PRINTF64 `gcd(%ld, %ld) = %ld\n\x0`, rbx, rdx, rax
 
     xor rax, rax
 
-    add rsp, 8  ;; Necessary for stack alignment
+    add rsp, 8
     ret
